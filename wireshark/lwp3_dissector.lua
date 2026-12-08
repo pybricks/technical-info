@@ -42,20 +42,20 @@ end
 local lwp3_proto = Proto("LWP3", "LEGO Wireless Protocol v3 Hub Service")
 
 -- Common Message Header
--- https://lego.github.io/lego-ble-wireless-protocol-docs/index.html#common-message-header
+-- https://lego.github.io/lego-ble-wireless-protocol-docs/3-GATT.html#common-message-header
 lwp3_proto.fields.msg_len = ProtoField.uint16("lwp3.msg_len", "Message length", base.DEC)
 lwp3_proto.fields.hub_id = ProtoField.uint8("lwp3.hub_id", "Hub ID", base.HEX)
 lwp3_proto.fields.msg_type = ProtoField.uint8("lwp3.msg_type", "Message Type", base.HEX)
 
 
 -- Hub Property Message
--- https://lego.github.io/lego-ble-wireless-protocol-docs/index.html#hub-property-message-format
+-- https://lego.github.io/lego-ble-wireless-protocol-docs/3-GATT.html#hub-property-message-format
 lwp3_proto.fields.property = ProtoField.uint8("lwp3.property", "Property", base.HEX)
 lwp3_proto.fields.operation = ProtoField.uint8("lwp3.operation", "Property Operation", base.HEX)
 
 
 -- Hub Property Payload
--- https://lego.github.io/lego-ble-wireless-protocol-docs/index.html#hub-property-payload
+-- https://lego.github.io/lego-ble-wireless-protocol-docs/3-GATT.html#hub-property-payload
 lwp3_proto.fields.hub_prop_adv_name = ProtoField.string("lwp3.hub_prop.adv_name", "Advertising Name")
 lwp3_proto.fields.hub_prop_btn_state = ProtoField.int8("lwp3.hub_prop.btn_state", "Button State", base.DEC)
 lwp3_proto.fields.hub_prop_fw_ver = ProtoField.string("lwp3.hub_prop.fw_ver", "Firmware Version")
@@ -71,24 +71,29 @@ lwp3_proto.fields.hub_prop_hw_net_id = ProtoField.uint8("lwp3.hub_prop.hw_net_id
 lwp3_proto.fields.hub_prop_bd_addr = ProtoField.ether("lwp3.hub_prop.bd_addr", "Bluetooth Address")
 lwp3_proto.fields.hub_prop_loader_bd_addr = ProtoField.ether("lwp3.hub_prop.loader_bd_addr", "Bootloader Bluetooth Address")
 lwp3_proto.fields.hub_prop_hw_net_fam = ProtoField.uint8("lwp3.hub_prop.hw_net_fam", "Hardware Network Family", base.HEX)
-lwp3_proto.fields.hub_prop_unknown_10 = ProtoField.uint8("lwp3.hub_prop.unknown_10", "unknown", base.HEX)
-lwp3_proto.fields.hub_prop_unknown_11 = ProtoField.uint8("lwp3.hub_prop.unknown_11", "unknown", base.HEX)
+lwp3_proto.fields.hub_prop_charging = ProtoField.uint8("lwp3.hub_prop.charging", "Battery Charging Status", base.HEX)
+lwp3_proto.fields.hub_prop_charge_voltage = ProtoField.uint8("lwp3.hub_prop.charge_voltage", "Battery Charge Voltage Present", base.HEX)
 lwp3_proto.fields.hub_prop_volume = ProtoField.uint8("lwp3.hub_prop.volume", "Volume", base.DEC)
-lwp3_proto.fields.hub_prop_unknown_13 = ProtoField.uint8("lwp3.hub_prop.unknown_13", "unknown", base.HEX)
-lwp3_proto.fields.hub_prop_unknown_14 = ProtoField.uint32("lwp3.hub_prop.unknown_14", "unknown", base.DEC)
-lwp3_proto.fields.hub_prop_unknown_15 = ProtoField.uint32("lwp3.hub_prop.unknown_15", "unknown", base.DEC)
+lwp3_proto.fields.hub_prop_bim_ver = ProtoField.uint32("lwp3.hub_prop.bim_ver", "BIM Version", base.HEX)
+lwp3_proto.fields.hub_prop_charge_time = ProtoField.uint32("lwp3.hub_prop.charge_time", "Remaining Charge Time (s)", base.DEC)
+lwp3_proto.fields.hub_prop_batt_temp = ProtoField.int32("lwp3.hub_prop.batt_temp", "Battery Temperature", base.DEC)
+lwp3_proto.fields.hub_prop_charger_max = ProtoField.uint32("lwp3.hub_prop.charger_max", "Charger Max Current (mA)", base.DEC)
+lwp3_proto.fields.hub_prop_variant = ProtoField.uint8("lwp3.hub_prop.variant", "Variant ID", base.DEC)
+lwp3_proto.fields.hub_prop_batt_mv = ProtoField.uint32("lwp3.hub_prop.batt_mv", "Battery Voltage (mV)", base.DEC)
+lwp3_proto.fields.hub_prop_batt_ma = ProtoField.uint32("lwp3.hub_prop.batt_ma", "Battery Current (mA)", base.DEC)
+lwp3_proto.fields.hub_prop_unknown = ProtoField.bytes("lwp3.hub_prop.unknown", "Payload", base.SPACE)
 
 -- Hub Actions
 lwp3_proto.fields.hub_action = ProtoField.uint8("lwp3.hub_action", "Action", base.HEX)
 
 -- Hub Alerts
--- https://lego.github.io/lego-ble-wireless-protocol-docs/index.html#hub-alerts
+-- https://lego.github.io/lego-ble-wireless-protocol-docs/3-GATT.html#hub-alerts
 lwp3_proto.fields.hub_alert_type = ProtoField.uint8("lwp3.hub_alert.type", "Alert Type", base.HEX)
 lwp3_proto.fields.hub_alert_op = ProtoField.uint8("lwp3.hub_alert.op", "Alert Operation", base.HEX)
 lwp3_proto.fields.hub_alert_payload = ProtoField.uint8("lwp3.hub_alert.payload", "Alert Payload", base.HEX)
 
 -- Hub Attached I/O
--- https://lego.github.io/lego-ble-wireless-protocol-docs/index.html#hub-attached-i-o
+-- https://lego.github.io/lego-ble-wireless-protocol-docs/3-GATT.html#hub-attached-i-o
 lwp3_proto.fields.hub_io_port_id = ProtoField.uint8("lwp3.hub_io.port_id", "Port ID", base.HEX)
 lwp3_proto.fields.hub_io_event = ProtoField.uint8("lwp3.hub_io.event", "Event", base.HEX)
 lwp3_proto.fields.hub_io_type_id = ProtoField.uint16("lwp3.hub_io.type_id", "IO Type ID", base.HEX)
@@ -102,6 +107,7 @@ lwp3_proto.fields.error_code = ProtoField.uint8("lwp3.error_code", "Error Code",
 
 -- Firmware commands
 lwp3_proto.fields.safety_string = ProtoField.string("lwp3.safety_string", "Safety String")
+lwp3_proto.fields.btc_discoverable_time = ProtoField.int32("lwp3.btc_discoverable_time", "Discoverable Time (s)", base.DEC)
 
 -- Port commands
 lwp3_proto.fields.port_id = ProtoField.uint8("lwp3.port_id", "Port ID", base.DEC)
@@ -142,7 +148,7 @@ lwp3_proto.fields.port_combo_dataset_bitmask = ProtoField.uint16("lwp3.port_comb
 ---- Enmerations: lookup tables for enum values ----
 
 -- property operations are used by Hub Property (0x01) messages
--- https://lego.github.io/lego-ble-wireless-protocol-docs/index.html#hub-property-operation
+-- https://lego.github.io/lego-ble-wireless-protocol-docs/3-GATT.html#hub-property-operation
 local operations = {
     [0x01] = "Set",
     [0x02] = "Enable Updates",
@@ -152,27 +158,38 @@ local operations = {
     [0x06] = "Update",
 }
 
--- https://lego.github.io/lego-ble-wireless-protocol-docs/index.html#system-type-and-device-number
+-- https://lego.github.io/lego-ble-wireless-protocol-docs/2-Advertising.html#system-type-and-device-number
 local system_types = {
-    [0x0] = "LEGO Wedo 2.0",
-    [0x1] = "LEGO Duplo",
+    [0x0] = "LEGO WeDo 2.0",
+    [0x1] = "LEGO DUPLO",
     [0x2] = "LEGO System",
-    [0x3] = "LEGO System",
+    [0x3] = "LEGO SMART Play",
+    [0x4] = "LEGO Technic",
+    [0x5] = "LEGO Technic",
+    [0x6] = "Non LPF",
+    [0x7] = "Other 3rd Party",
 }
 
 local device_numbers = {
     [0x00] = "WeDo Hub",
     [0x20] = "Duplo Train",
+    [0x21] = "Duplo Train (2024)",
     [0x40] = "Boost Hub",
     [0x41] = "2 Port Hub",
     [0x42] = "2 Port Handset",
+    [0x43] = "LEGO Mario",
+    [0x44] = "LEGO Luigi",
+    [0x45] = "LEGO Peach",
+    [0x60] = "LEGO SMART Brick",
     [0x80] = "Technic Medium Hub",
     [0x81] = "Technic Large Hub",
+    [0x82] = "MINDSTORMS",
     [0x83] = "Technic Small Hub",
+    [0x84] = "Technic Move Hub",
 }
 
 -- IO Type ID
--- https://lego.github.io/lego-ble-wireless-protocol-docs/index.html#io-type-id
+-- https://lego.github.io/lego-ble-wireless-protocol-docs/3-GATT.html#io-type-id
 local type_ids = {
     [0x0000] = "None",
     [0x0001] = "Medium Motor",
@@ -271,7 +288,7 @@ local type_ids = {
     [0x005F] = "Unknown",
 }
 
--- https://lego.github.io/lego-ble-wireless-protocol-docs/index.html#lst-net
+-- https://lego.github.io/lego-ble-wireless-protocol-docs/2-Advertising.html#lst-net
 local last_network_ids = {
     [0] = "Unknown",
     [251] = "DEFAULT 1, Locked",
@@ -348,8 +365,28 @@ function parse_uint32(range, offset, subtree, field)
     subtree:add_le(field, range, value)
 end
 
+-- parses an unsigned integer that takes up the rest of the message
+-- (used where the docs and real hubs may disagree on the width)
+function parse_uint_rest(range, offset, subtree, field)
+    local range = range:range(offset, range:len() - offset)
+    local value = range:le_uint()
+    subtree:add_le(field, range, value)
+end
+
+-- parses a signed integer that takes up the rest of the message
+function parse_int_rest(range, offset, subtree, field)
+    local range = range:range(offset, range:len() - offset)
+    local value = range:le_int()
+    subtree:add_le(field, range, value)
+end
+
+-- parses bytes that take up the rest of the message
+function parse_bytes_rest(range, offset, subtree, field)
+    subtree:add(field, range:range(offset, range:len() - offset))
+end
+
 -- parses a 4-byte version number and format's it using LEGO's weird 0.0.00.0000 format
--- https://lego.github.io/lego-ble-wireless-protocol-docs/index.html#version-number-encoding
+-- https://lego.github.io/lego-ble-wireless-protocol-docs/3-GATT.html#version-number-encoding
 function parse_version(range, offset, subtree, field)
     local bcd = range:range(offset + 3, 1):le_uint()
     local major = bit32.rshift(bcd, 4)
@@ -365,7 +402,7 @@ function parse_version(range, offset, subtree, field)
 end
 
 -- parses a 2-byte version number in BCD format
--- https://lego.github.io/lego-ble-wireless-protocol-docs/index.html#lwp-version-number-encoding
+-- https://lego.github.io/lego-ble-wireless-protocol-docs/3-GATT.html#lwp-version-number-encoding
 function parse_lwp_version(range, offset, subtree, field)
     local major = range:range(offset + 1, 1):le_uint()
     local minor = range:range(offset, 1):le_uint()
@@ -392,7 +429,7 @@ function parse_net_id(range, offset, subtree, field)
     local value = range:le_uint()
     local net_id_tree = subtree:add_le(field, range, value)
 
-    net_id_tree:append_text(" (" .. last_network_ids[value] .. ")")
+    net_id_tree:append_text(" (" .. (last_network_ids[value] or "Last Connection") .. ")")
 end
 
 -- parses a 6-byte Bluetooth address
@@ -405,9 +442,9 @@ end
 -- parses a 1-byte device id
 function parse_sys_type_id(range, offset, subtree, field)
     local range = range:range(offset, 1)
-    local value = range:le_int()
+    local value = range:le_uint()
     local sys_type_id_tree = subtree:add_le(field, range, value)
-    sys_type_id_tree:append_text(" (" .. device_numbers[value] .. ")")
+    sys_type_id_tree:append_text(" (" .. (device_numbers[value] or "Unknown") .. ")")
 end
 
 -- parses a 1-byte port id
@@ -459,7 +496,7 @@ end
 
 ---- Message parsers: parse the data of specific message types ----
 
--- https://lego.github.io/lego-ble-wireless-protocol-docs/index.html#hub-property-reference
+-- https://lego.github.io/lego-ble-wireless-protocol-docs/3-GATT.html#hub-property-reference
 local hub_properties = {
     [0x01] = {
         name = "Advertising Name",
@@ -537,34 +574,54 @@ local hub_properties = {
         parse_update_payload = parse_uint8,
     },
     [0x10] = {
-        name = "unknown",
-        field = lwp3_proto.fields.hub_prop_unknown_10,
+        name = "Battery Charging Status",
+        field = lwp3_proto.fields.hub_prop_charging,
         parse_update_payload = parse_uint8,
     },
     [0x11] = {
-        name = "unknown",
-        field = lwp3_proto.fields.hub_prop_unknown_11,
+        name = "Battery Charge Voltage Present",
+        field = lwp3_proto.fields.hub_prop_charge_voltage,
         parse_update_payload = parse_uint8,
     },
     [0x12] = {
-        name = "Volume level",
+        name = "Speaker Volume",
         field = lwp3_proto.fields.hub_prop_volume,
         parse_update_payload = parse_uint8,
     },
     [0x13] = {
-        name = "unknown",
-        field = lwp3_proto.fields.hub_prop_unknown_13,
-        parse_update_payload = parse_uint8,
+        name = "BIM Version",
+        field = lwp3_proto.fields.hub_prop_bim_ver,
+        parse_update_payload = parse_uint_rest,
     },
     [0x14] = {
-        name = "unknown",
-        field = lwp3_proto.fields.hub_prop_unknown_14,
-        parse_update_payload = parse_uint32,
+        name = "Remaining Charge Time",
+        field = lwp3_proto.fields.hub_prop_charge_time,
+        parse_update_payload = parse_uint_rest,
     },
     [0x15] = {
-        name = "unknown",
-        field = lwp3_proto.fields.hub_prop_unknown_15,
-        parse_update_payload = parse_uint32,
+        name = "Battery Temperature",
+        field = lwp3_proto.fields.hub_prop_batt_temp,
+        parse_update_payload = parse_int_rest,
+    },
+    [0x16] = {
+        name = "Charger Max Current",
+        field = lwp3_proto.fields.hub_prop_charger_max,
+        parse_update_payload = parse_uint_rest,
+    },
+    [0x17] = {
+        name = "Variant ID",
+        field = lwp3_proto.fields.hub_prop_variant,
+        parse_update_payload = parse_uint8,
+    },
+    [0x18] = {
+        name = "Battery Voltage (mV)",
+        field = lwp3_proto.fields.hub_prop_batt_mv,
+        parse_update_payload = parse_uint_rest,
+    },
+    [0x19] = {
+        name = "Battery Current (mA)",
+        field = lwp3_proto.fields.hub_prop_batt_ma,
+        parse_update_payload = parse_uint_rest,
     },
 }
 
@@ -573,16 +630,20 @@ function parse_hub_prop(range, subtree)
     local prop_range = range:range(0, 1)
     local prop = prop_range:le_uint()
     local prop_tree = subtree:add_le(lwp3_proto.fields.property, prop_range, prop)
-    local prop_info = hub_properties[prop]
+    local prop_info = hub_properties[prop] or {
+        name = "Unknown",
+        field = lwp3_proto.fields.hub_prop_unknown,
+        parse_update_payload = parse_bytes_rest,
+    }
     prop_tree:append_text(" (" .. prop_info.name .. ")")
 
     local operation_range = range:range(1, 1)
     local operation = operation_range:le_uint()
     local operation_tree = subtree:add_le(lwp3_proto.fields.operation, operation_range, operation)
-    operation_tree:append_text(" (" .. operations[operation] .. ")")
+    operation_tree:append_text(" (" .. (operations[operation] or "Unknown") .. ")")
 
     -- set (0x01) and update (0x06) have payload
-    if operation == 0x01 or operation == 0x06 then
+    if (operation == 0x01 or operation == 0x06) and range:len() > 2 then
         prop_info.parse_update_payload(range, 2, subtree, prop_info.field)
     end
 end
@@ -600,9 +661,13 @@ function parse_hub_action(range, subtree)
         [0x04] = "VCC Port Control Off",
         [0x05] = "Activate BUSY Indication",
         [0x06] = "Reset BUSY Indication",
+        [0x07] = "Reboot",
+        [0x08] = "Reset (soft reset)",
         [0x30] = "Hub Will Switch Off",
         [0x31] = "Hub Will Disconnect",
         [0x32] = "Hub Will Go Into Boot Mode",
+        [0x34] = "Hub Will Reboot",
+        [0x35] = "Hub Will Reset (soft)",
     }
 
     action_tree:append_text(" (" .. (hub_action[action_value] or "Unknown") .. ")")
@@ -613,26 +678,29 @@ function parse_hub_alert(range, subtree)
     local alert_type_range = range:range(0, 1)
     local alert_type = alert_type_range:le_uint()
     local alert_type_tree = subtree:add_le(lwp3_proto.fields.hub_alert_type, alert_type_range, alert_type)
-    -- https://lego.github.io/lego-ble-wireless-protocol-docs/index.html#alert-type
+    -- https://lego.github.io/lego-ble-wireless-protocol-docs/3-GATT.html#alert-type
     local alert_types = {
         [0x01] = "Low Voltage",
         [0x02] = "High Current",
         [0x03] = "Low Signal Strength",
         [0x04] = "Over Power Condition",
+        [0x05] = "Gyro Busy",
+        [0x06] = "Rechargeable Battery Bad/Broken/Missing/Damaged",
+        [0x07] = "Hub and/or Battery Temperature Too High",
     }
     alert_type_tree:append_text(" (" .. (alert_types[alert_type] or "Unknown") .. ")")
 
     local alert_op_range = range:range(1, 1)
     local alert_op = alert_op_range:le_uint()
     local alert_op_tree = subtree:add_le(lwp3_proto.fields.hub_alert_op, alert_op_range, alert_op)
-    -- https://lego.github.io/lego-ble-wireless-protocol-docs/index.html#al-op
+    -- https://lego.github.io/lego-ble-wireless-protocol-docs/3-GATT.html#al-op
     local alert_ops = {
         [0x01] = "Enable Updates",
         [0x02] = "Disable Updates",
         [0x03] = "Request Updates",
         [0x04] = "Update",
     }
-    alert_op_tree:append_text(" (" .. alert_ops[alert_op] .. ")")
+    alert_op_tree:append_text(" (" .. (alert_ops[alert_op] or "Unknown") .. ")")
 
     -- payload only exists in Downstream messages
     if range:len() <= 2 then
@@ -642,12 +710,12 @@ function parse_hub_alert(range, subtree)
     local alert_payload_range = range:range(2, 1)
     local alert_payload = alert_payload_range:le_uint()
     local alert_payload_tree = subtree:add_le(lwp3_proto.fields.hub_alert_payload, alert_payload_range, alert_payload)
-    -- https://lego.github.io/lego-ble-wireless-protocol-docs/index.html#al-pay
+    -- https://lego.github.io/lego-ble-wireless-protocol-docs/3-GATT.html#al-pay
     local alert_payloads = {
         [0x00] = "Status OK",
         [0xFF] = "Alert!",
     }
-    alert_payload_tree:append_text(" (" .. alert_payloads[alert_payload] .. ")")
+    alert_payload_tree:append_text(" (" .. (alert_payloads[alert_payload] or "Unknown") .. ")")
 end
 
 -- Parses a Hub Attached I/O (0x04) message
@@ -657,7 +725,7 @@ function parse_hub_attached_io(range, subtree)
     local event_range = range:range(1, 1)
     local event = event_range:le_uint()
     local event_tree = subtree:add_le(lwp3_proto.fields.hub_io_event, event_range, event)
-    -- https://lego.github.io/lego-ble-wireless-protocol-docs/index.html#event
+    -- https://lego.github.io/lego-ble-wireless-protocol-docs/3-GATT.html#event
     local events = {
         [0x00] = "Detached I/O",
         [0x01] = "Attached I/O",
@@ -733,7 +801,7 @@ function parse_port_fmt_single(range, subtree)
 end
 
 -- mode information types
--- https://lego.github.io/lego-ble-wireless-protocol-docs/index.html#mode-information-types
+-- https://lego.github.io/lego-ble-wireless-protocol-docs/3-GATT.html#mode-information-types
 local mode_info_types = {
     [0x00] = "NAME",
     [0x01] = "RAW",
@@ -956,7 +1024,7 @@ function parse_port_out_cmd(range, subtree)
     local sc_value = sc_range:le_uint()
     local sc_tree = subtree:add_le(lwp3_proto.fields.port_startup_and_completion, sc_range, sc_value)
 
-    -- https://lego.github.io/lego-ble-wireless-protocol-docs/index.html#st-comp
+    -- https://lego.github.io/lego-ble-wireless-protocol-docs/3-GATT.html#st-comp
     local startup = {
         [0x0] = "Buffer if necessary",
         [0x1] = "Execute immediately",
@@ -986,15 +1054,20 @@ function parse_port_out_cmd(range, subtree)
         [0x0C] = "StartSpeedForDegrees(Degrees, SpeedL, SpeedR, MaxPower, EndState, UseProfile)",
         [0x0D] = "GotoAbsolutePosition(AbsPos, Speed, MaxPower, EndState, UseProfile)",
         [0x0E] = "GotoAbsolutePosition(AbsPos1, AbsPos2, Speed, MaxPower, EndState, UseProfile)",
+        [0x14] = "PresetEncoder(LeftPosition, RightPosition)",
+        [0x15] = "InvertMotorDirection(Direction)",
         [0x50] = "WriteDirect(Byte[0],Byte[0 + n])",
         [0x51] = "WriteDirectModeData()",
+        [0x52] = "SetSpeedPIDs(Pvalue, Ivalue, Dvalue)",
+        [0x53] = "SetPositionPIDs(Pvalue, Ivalue, Dvalue)",
+        [0x54] = "StallEnableDisable(PortID, State)",
     }
 
-    subcommand_tree:append_text(" (" .. subcommand[subcommand_value] .. ")")
+    subcommand_tree:append_text(" (" .. (subcommand[subcommand_value] or "Unknown") .. ")")
     
     -- payload
     if subcommand_value == 0x51 then
-        -- https://lego.github.io/lego-ble-wireless-protocol-docs/index.html#encoding-of-writedirectmodedata-0x81-0x51
+        -- https://lego.github.io/lego-ble-wireless-protocol-docs/6-Appendix.html#encoding-of-writedirectmodedata-0x81-0x51
         parse_uint8(range, 3, subtree, lwp3_proto.fields.port_mode)
         local payload_range = range(4)
         local payload_tree = subtree:add(lwp3_proto.fields.port_payload, payload_range)
@@ -1025,9 +1098,18 @@ function parse_port_out_cmd_feedback(range, subtree)
     end
 end
 
+-- Initiate BTC discoverable (0x19) message
+function parse_btc_discoverable(range, subtree)
+    local time_range = range:range(0, 4)
+    local tree = subtree:add_le(lwp3_proto.fields.btc_discoverable_time, time_range, time_range:le_int())
+    if time_range:le_int() == 0 then
+        tree:append_text(" (disable)")
+    end
+end
+
 ---- message types: table of possible message types and subcommands ----
 
--- https://lego.github.io/lego-ble-wireless-protocol-docs/index.html#message-types
+-- https://lego.github.io/lego-ble-wireless-protocol-docs/3-GATT.html#message-types
 msg_types = {
     [0x01] = {
         name = "Hub Property",
@@ -1038,7 +1120,7 @@ msg_types = {
         parse_msg = parse_hub_action,
     },
     [0x03] = {
-        name = "Hub Alterts",
+        name = "Hub Alerts",
         parse_msg = parse_hub_alert,
     },
     [0x04] = {
@@ -1068,6 +1150,16 @@ msg_types = {
     [0x13] = {
         name = "F/W Lock Status",
         parse_msg = parse_fw_lock_stat,
+    },
+    [0x18] = {
+        name = "HUB Command",
+    },
+    [0x19] = {
+        name = "Initiate BTC Discoverable",
+        parse_msg = parse_btc_discoverable,
+    },
+    [0x1A] = {
+        name = "Initiate BLE Advertising",
     },
     [0x21] = {
         name = "Port Information Request",

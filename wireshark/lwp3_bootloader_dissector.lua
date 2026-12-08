@@ -25,16 +25,28 @@
 
 
 
+-- Wireshark 4.x embeds Lua 5.4, which dropped the bit32 library that was
+-- available in Lua 5.2/5.3.  Provide the handful of functions used here so the
+-- dissector keeps working on both old and new versions of Wireshark.
+if not bit32 then
+    bit32 = {}
+    -- load() keeps the 5.3+ bitwise operators out of the source so that this
+    -- file still parses on Lua 5.2.
+    bit32.band = load("return function(a, b) return (a & b) & 0xffffffff end")()
+    bit32.rshift = load("return function(a, n) return (a >> n) & 0xffffffff end")()
+end
+
+
 ---- Protocol: declare the names we will see in Wireshark ---
 
 local lwp3bl_proto = Proto("LWP3BL", "LEGO Wireless Protocol v3 Bootloader Service")
 
 -- Commands
--- https://lego.github.io/lego-ble-wireless-protocol-docs/index.html#flash-loader-functions-0x01
+-- https://lego.github.io/lego-ble-wireless-protocol-docs/5-Boot_loader.html#flash-loader-functions-0x01
 lwp3bl_proto.fields.command = ProtoField.uint8("lwp3bl.command", "Command", base.HEX)
 
 -- Parameters
--- https://lego.github.io/lego-ble-wireless-protocol-docs/index.html#flash-loader-functions-message-format
+-- https://lego.github.io/lego-ble-wireless-protocol-docs/5-Boot_loader.html#flash-loader-functions-message-format
 lwp3bl_proto.fields.status = ProtoField.uint8("lwp3bl.status", "Status", base.HEX)
 lwp3bl_proto.fields.checksum = ProtoField.uint8("lwp3bl.checksum", "Checksum", base.HEX)
 lwp3bl_proto.fields.flash_state = ProtoField.uint8("lwp3bl.flash_state", "Flash State", base.HEX)
@@ -46,6 +58,9 @@ lwp3bl_proto.fields.start_addr = ProtoField.uint32("lwp3bl.start_addr", "Flash S
 lwp3bl_proto.fields.end_addr = ProtoField.uint32("lwp3bl.end_addr", "Flash End Address", base.HEX)
 lwp3bl_proto.fields.version = ProtoField.string("lwp3bl.version", "Bootloader Version")
 lwp3bl_proto.fields.sys_type_id = ProtoField.uint8("lwp3bl.sys_type_id", "System Type ID", base.HEX)
+lwp3bl_proto.fields.variant_id = ProtoField.uint8("lwp3bl.variant_id", "Variant ID", base.DEC)
+lwp3bl_proto.fields.error_cmd = ProtoField.uint8("lwp3bl.error_cmd", "Command", base.HEX)
+lwp3bl_proto.fields.error_code = ProtoField.uint8("lwp3bl.error_code", "Error Code", base.HEX)
 
 
 ---- Enmerations: lookup tables for enum values ----
@@ -55,7 +70,8 @@ local command = {
     [0x22] = "Program Flash",
     [0x33] = "Start App",
     [0x44] = "Initiate Loader",
-    [0x55] = "Get Info  ",
+    [0x55] = "Get Info",
+    [0x56] = "Get Variant ID",
     [0x66] = "Get Checksum",
     [0x77] = "Get Flash State",
     [0x88] = "Disconnect Device",
@@ -72,8 +88,15 @@ local device_numbers = {
     [0x40] = "Boost Hub",
     [0x41] = "2 Port Hub",
     [0x42] = "2 Port Handset",
+    [0x43] = "LEGO Mario",
+    [0x44] = "LEGO Luigi",
+    [0x45] = "LEGO Peach",
+    [0x60] = "LEGO SMART Brick",
     [0x80] = "Technic Medium Hub",
     [0x81] = "Technic Large Hub",
+    [0x82] = "MINDSTORMS",
+    [0x83] = "Technic Small Hub",
+    [0x84] = "Technic Move Hub",
 }
 
 local flash_state = {
@@ -136,7 +159,7 @@ function parse_bd_addr(range, offset, subtree, field)
 end
 
 -- parses a 4-byte version number and format's it using LEGO's weird 0.0.00.0000 format
--- https://lego.github.io/lego-ble-wireless-protocol-docs/index.html#version-number-encoding
+-- https://lego.github.io/lego-ble-wireless-protocol-docs/3-GATT.html#version-number-encoding
 function parse_version(range, offset, subtree, field)
     local bcd = range:range(offset + 3, 1):le_uint()
     local major = bit32.rshift(bcd, 4)
@@ -156,7 +179,7 @@ function parse_status(range, offset, subtree, field)
     local range = range:range(offset, 1)
     local value = range:le_uint()
     local sys_type_id_tree = subtree:add_le(field, range, value)
-    sys_type_id_tree:append_text(" (" .. status[value] .. ")")
+    sys_type_id_tree:append_text(" (" .. (status[value] or "Unknown") .. ")")
 end
 
 -- parses a 1-byte device id
@@ -164,7 +187,7 @@ function parse_sys_type_id(range, offset, subtree, field)
     local range = range:range(offset, 1)
     local value = range:le_uint()
     local sys_type_id_tree = subtree:add_le(field, range, value)
-    sys_type_id_tree:append_text(" (" .. device_numbers[value] .. ")")
+    sys_type_id_tree:append_text(" (" .. (device_numbers[value] or "Unknown") .. ")")
 end
 
 -- parses a 1-byte flash state
@@ -172,7 +195,7 @@ function parse_flash_state(range, offset, subtree, field)
     local range = range:range(offset, 1)
     local value = range:le_uint()
     local sys_type_id_tree = subtree:add_le(field, range, value)
-    sys_type_id_tree:append_text(" (" .. flash_state[value] .. ")")
+    sys_type_id_tree:append_text(" (" .. (flash_state[value] or "Unknown") .. ")")
 end
 
 
@@ -234,10 +257,33 @@ function parse_disconnect_device(range, pinfo, subtree)
     -- no parameters
 end
 
+-- Not in the LEGO docs before LWP 3.1.00. Older bootloaders reply with error
+-- 0x05 (command not recognized), which means variant 0.
+function parse_get_variant_id(range, pinfo, subtree)
+    if pinfo.p2p_dir == 1 and range:len() >= 1 then
+        parse_uint8(range, 0, subtree, lwp3bl_proto.fields.variant_id)
+    end
+end
+
+-- Error message: 05 00 05 <command> 05 (the first byte, 0x05, was already
+-- consumed as the "command")
+function parse_error(range, pinfo, subtree)
+    if range:len() >= 4 then
+        local cmd_range = range(2, 1)
+        local cmd_tree = subtree:add_le(lwp3bl_proto.fields.error_cmd, cmd_range, cmd_range:le_uint())
+        cmd_tree:append_text(" (" .. (command[cmd_range:le_uint()] or "Unknown") .. ")")
+        local code_range = range(3, 1)
+        local code_tree = subtree:add_le(lwp3bl_proto.fields.error_code, code_range, code_range:le_uint())
+        if code_range:le_uint() == 0x05 then
+            code_tree:append_text(" (Command NOT recognized)")
+        end
+    end
+end
+
 
 ---- message types: table of possible message types and subcommands ----
 
--- https://lego.github.io/lego-ble-wireless-protocol-docs/index.html#flash-loader-functions-0x01
+-- https://lego.github.io/lego-ble-wireless-protocol-docs/5-Boot_loader.html#flash-loader-functions-0x01
 local commands = {
     [0x05] = {
         name = "Generic Error Messages",
@@ -262,6 +308,10 @@ local commands = {
     [0x55] = {
         name = "Get Info",
         parse_msg = parse_get_info,
+    },
+    [0x56] = {
+        name = "Get Variant ID",
+        parse_msg = parse_get_variant_id,
     },
     [0x66] = {
         name = "Get Checksum",
@@ -293,12 +343,13 @@ function lwp3bl_proto.dissector(buffer, pinfo, tree)
     -- all messages start with the command with the exception of error messages
     local cmd_range = buffer(0, 1)
     local cmd = cmd_range:le_uint()
-    -- TODO: if cmd == 0x05, then parse error message
     local cmd_tree = subtree:add_le(lwp3bl_proto.fields.command, cmd_range, cmd)
     local cmd_info = commands[cmd]
-    cmd_tree:append_text(" (" .. cmd_info.name .. ")")
+    cmd_tree:append_text(" (" .. (cmd_info and cmd_info.name or "Unknown") .. ")")
 
-    cmd_info.parse_msg(buffer(1), pinfo, subtree)
+    if cmd_info and buffer:len() > 1 then
+        cmd_info.parse_msg(buffer(1), pinfo, subtree)
+    end
 end
 
 -- LWP3 Bootloader characteristic UUID
